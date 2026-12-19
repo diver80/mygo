@@ -1,3 +1,10 @@
+> [!IMPORTANT]
+> **This fork exists only to contribute a fix back to [egoist/mygo](https://github.com/egoist/mygo).**
+> It is not maintained, has no releases of its own and is not meant to be used as a dependency.
+> The only change is on the branch [`fix/android-replace-text`](https://github.com/diver80/mygo/tree/fix/android-replace-text):
+> Android's Gboard suggestions did nothing when tapped (`InputConnection.replaceText`).
+> Please use the original project.
+
 <p align="center">
 <img width="800" height="360" alt="MyGo!!!!!" src="https://github.com/user-attachments/assets/c3eee9bc-5f22-4032-95b6-776e8381910a" />
 </p>
