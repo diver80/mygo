@@ -1454,7 +1454,10 @@ exclude `ios` and `android`, which their constraints otherwise include.
   background one is a broadcast to `NotificationActionReceiver`, not
   exported, which starts Go without the Activity (`startHeadless`), as the
   background plugin's worker does. Both hosts remove the notification, which
-  Android leaves after an action.
+  Android leaves after an action, and hold the completion handler (iOS) or
+  `goAsync` broadcast (Android) until Go replies with `NotificationActionDone`
+  after the listeners ran (so any `Power.KeepRunning` call reaches the UI
+  thread first).
 - **Files** are watched with inotify on Android (`internal/inotify`, as
   on desktop Linux) and kqueue on iOS (`internal/kqueue`; see "Watching
   files").

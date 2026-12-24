@@ -905,6 +905,27 @@ object HostImpl : HostCalls {
         (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancelAll()
     }
 
+    private var nextActionReq = 1L
+    private val actionDone = HashMap<Long, android.content.BroadcastReceiver.PendingResult>()
+
+    /**
+     * Keeps a background action's broadcast alive until Go ran its listeners
+     * (and any Power.KeepRunning call reached the UI thread ahead of
+     * NotificationActionDone), or Android's ~10 s broadcast limit nears.
+     */
+    fun holdNotificationAction(result: android.content.BroadcastReceiver.PendingResult): Long {
+        val req = nextActionReq++
+        actionDone[req] = result
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            actionDone.remove(req)?.finish()
+        }, 9_000)
+        return req
+    }
+
+    override fun notificationActionDone(c: NotificationActionDoneCall) {
+        actionDone.remove(c.req)?.finish()
+    }
+
     // keepRunning starts the short foreground service of Power.KeepRunning,
     // which keeps the process running about 3 minutes in the background, or
     // stops it. Android refuses to start one from the background: the hold

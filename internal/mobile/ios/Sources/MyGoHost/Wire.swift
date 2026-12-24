@@ -792,6 +792,14 @@ public struct RemoveNotificationCall {
     }
 }
 
+public struct NotificationActionDoneCall {
+    public var req: Int = 0
+    public init() {}
+    init(_ r: inout WireReader) {
+        req = r.int()
+    }
+}
+
 public struct KeepAwakeCall {
     public var on: Bool = false
     public init() {}
@@ -1626,6 +1634,8 @@ public protocol HostCalls: AnyObject {
     func notify(_ c: NotifyCall)
     func removeNotification(_ c: RemoveNotificationCall)
     func removeAllNotifications()
+    /// Go's listeners for NotificationAction Req ran; the host may finish the system's completion handler or broadcast
+    func notificationActionDone(_ c: NotificationActionDoneCall)
     /// keeps the screen on while the app shows
     func keepAwake(_ c: KeepAwakeCall)
     /// keeps the app running a while in the background, for work the user started (Power.KeepRunning): iOS's background task, Android's short foreground service with Reason in its notification; On is false once the last hold is released
@@ -1891,156 +1901,159 @@ public func dispatchCall(_ h: HostCalls, _ buf: UnsafeRawBufferPointer) -> [UInt
         h.removeAllNotifications()
         return nil
     case 55:
-        h.keepAwake(KeepAwakeCall(&r))
+        h.notificationActionDone(NotificationActionDoneCall(&r))
         return nil
     case 56:
-        h.keepRunning(KeepRunningCall(&r))
+        h.keepAwake(KeepAwakeCall(&r))
         return nil
     case 57:
+        h.keepRunning(KeepRunningCall(&r))
+        return nil
+    case 58:
         h.networkStatus().encode(&w)
         return w.buf
-    case 58:
+    case 59:
         h.watchNetwork()
         return nil
-    case 59:
+    case 60:
         h.battery().encode(&w)
         return w.buf
-    case 60:
+    case 61:
         h.setSystemBars(SetSystemBarsCall(&r))
         return nil
-    case 61:
+    case 62:
         h.setOrientations(SetOrientationsCall(&r))
         return nil
-    case 62:
+    case 63:
         h.share(ShareCall(&r))
         return nil
-    case 63:
+    case 64:
         h.saveFile(SaveFileCall(&r))
         return nil
-    case 64:
+    case 65:
         h.clipboardImage().encode(&w)
         return w.buf
-    case 65:
+    case 66:
         h.setClipboardImage(SetClipboardImageCall(&r))
         return nil
-    case 66:
+    case 67:
         h.popupMenu(PopupMenuCall(&r))
         return nil
-    case 67:
+    case 68:
         h.setBarItems(SetBarItemsCall(&r))
         return nil
-    case 68:
+    case 69:
         h.pluginCall(PluginCallCall(&r))
         return nil
-    case 69:
+    case 70:
         h.audioOpen(AudioOpenCall(&r)).encode(&w)
         return w.buf
-    case 70:
+    case 71:
         h.audioWrite(AudioWriteCall(&r)).encode(&w)
         return w.buf
-    case 71:
+    case 72:
         h.audioClose().encode(&w)
         return w.buf
-    case 72:
+    case 73:
         h.haptic(HapticCall(&r))
         return nil
-    case 73:
+    case 74:
         h.requestFrame(RequestFrameCall(&r))
         return nil
-    case 74:
+    case 75:
         h.setTextInput(SetTextInputCall(&r))
         return nil
-    case 75:
+    case 76:
         h.setCursor(SetCursorCall(&r))
         return nil
-    case 76:
+    case 77:
         h.accessibilityChanged(AccessibilityChangedCall(&r))
         return nil
-    case 77:
+    case 78:
         h.announce(AnnounceCall(&r))
         return nil
-    case 78:
+    case 79:
         h.showMenu(ShowMenuCall(&r))
         return nil
-    case 79:
+    case 80:
         h.hideMenu(HideMenuCall(&r))
         return nil
-    case 80:
+    case 81:
         h.setBackAvailable(SetBackAvailableCall(&r))
         return nil
-    case 81:
+    case 82:
         h.showMagnifier(ShowMagnifierCall(&r))
         return nil
-    case 82:
+    case 83:
         h.hideMagnifier(HideMagnifierCall(&r))
         return nil
-    case 83:
+    case 84:
         h.textMetrics(TextMetricsCall(&r)).encode(&w)
         return w.buf
-    case 84:
+    case 85:
         h.measureText(MeasureTextCall(&r)).encode(&w)
         return w.buf
-    case 85:
+    case 86:
         h.textAdvances(TextAdvancesCall(&r)).encode(&w)
         return w.buf
-    case 86:
+    case 87:
         h.measureTextRun(MeasureTextRunCall(&r)).encode(&w)
         return w.buf
-    case 87:
+    case 88:
         h.drawText(DrawTextCall(&r)).encode(&w)
         return w.buf
-    case 88:
+    case 89:
         h.registerFont(RegisterFontCall(&r)).encode(&w)
         return w.buf
-    case 89:
+    case 90:
         h.setFrameRate(SetFrameRateCall(&r))
         return nil
-    case 90:
+    case 91:
         h.setTabTitle(SetTabTitleCall(&r))
         return nil
-    case 91:
+    case 92:
         h.presentSheet(PresentSheetCall(&r))
         return nil
-    case 92:
+    case 93:
         h.dismissSheet(DismissSheetCall(&r))
         return nil
-    case 93:
+    case 94:
         h.setSheetDetent(SetSheetDetentCall(&r))
         return nil
-    case 94:
+    case 95:
         h.setTitleScroll(SetTitleScrollCall(&r))
         return nil
-    case 95:
+    case 96:
         h.pictureInPicture(PictureInPictureCall(&r))
         return nil
-    case 96:
+    case 97:
         h.releasePictureInPicture(ReleasePictureInPictureCall(&r)).encode(&w)
         return w.buf
-    case 97:
+    case 98:
         h.togglePictureInPicture(TogglePictureInPictureCall(&r))
         return nil
-    case 98:
+    case 99:
         h.pictureInPictureRestored(PictureInPictureRestoredCall(&r))
         return nil
-    case 99:
+    case 100:
         h.setAppBadge(SetAppBadgeCall(&r))
         return nil
-    case 100:
+    case 101:
         h.newDataStore(NewDataStoreCall(&r)).encode(&w)
         return w.buf
-    case 101:
+    case 102:
         h.closeDataStore(CloseDataStoreCall(&r))
         return nil
-    case 102:
+    case 103:
         h.listCookies(ListCookiesCall(&r))
         return nil
-    case 103:
+    case 104:
         h.setCookie(SetCookieCall(&r))
         return nil
-    case 104:
+    case 105:
         h.deleteCookie(DeleteCookieCall(&r))
         return nil
-    case 105:
+    case 106:
         h.clearSiteData(ClearSiteDataCall(&r))
         return nil
     default:
@@ -2392,10 +2405,11 @@ public enum Event {
         w.string(notificationID)
         return w.buf
     }
-    /// the user tapped the action Action of a notification, which the host removed
-    public static func notificationAction(notificationID: String, action: String) -> [UInt8] {
+    /// the user tapped the action Action of a notification, which the host removed; nonzero Req asks Go to answer with NotificationActionDone once the listeners ran
+    public static func notificationAction(req: Int, notificationID: String, action: String) -> [UInt8] {
         var w = WireWriter()
         w.uvarint(45)
+        w.int(req)
         w.string(notificationID)
         w.string(action)
         return w.buf

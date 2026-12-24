@@ -603,6 +603,15 @@ final class Host: NSObject, HostCalls, UNUserNotificationCenterDelegate, UIDocum
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { finish(true) }
     }
 
+    /// Completion handlers of didReceiveNotificationResponse waiting for Go's
+    /// NotificationAction listeners to run (main thread only).
+    private var nextActionReq = 1
+    private var actionDone: [Int: () -> Void] = [:]
+
+    func notificationActionDone(_ c: NotificationActionDoneCall) {
+        actionDone.removeValue(forKey: c.req)?()
+    }
+
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler done: @escaping () -> Void) {
         let n = response.notification
@@ -613,15 +622,27 @@ final class Host: NSObject, HostCalls, UNUserNotificationCenterDelegate, UIDocum
         switch response.actionIdentifier {
         case UNNotificationDefaultActionIdentifier:
             Go.send(Event.notificationClicked(notificationID: id))
+            done()
         case UNNotificationDismissActionIdentifier:
-            break
+            done()
         default:
             // One of the notification's actions. The system removes the
-            // notification as a rule; make sure.
+            // notification as a rule; make sure. Hold done until Go's
+            // listeners ran (and any Power.KeepRunning call reached the UI
+            // thread ahead of NotificationActionDone), so iOS does not
+            // suspend a background-launched app before they run.
             center.removeDeliveredNotifications(withIdentifiers: [id])
-            Go.send(Event.notificationAction(notificationID: id, action: response.actionIdentifier))
+            let deliver = {
+                let req = self.nextActionReq
+                self.nextActionReq += 1
+                self.actionDone[req] = done
+                Go.send(Event.notificationAction(req: req, notificationID: id, action: response.actionIdentifier))
+                DispatchQueue.main.asyncAfter(deadline: .now() + 25) {
+                    self.actionDone.removeValue(forKey: req)?()
+                }
+            }
+            if Thread.isMainThread { deliver() } else { DispatchQueue.main.async(execute: deliver) }
         }
-        done()
     }
 
     func removeNotification(_ c: RemoveNotificationCall) {

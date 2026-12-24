@@ -14,8 +14,10 @@ import (
 func TestNotificationActions(t *testing.T) {
 	b, h, a := startBackendApp(t)
 	got := make(chan wire.Notify, 1)
+	doneReq := make(chan int, 2)
 	h.answer = func(op uint64, r *wire.Reader) []byte {
-		if op == wire.CallNotify {
+		switch op {
+		case wire.CallNotify:
 			m := wire.Notify{Req: r.Int(), NotificationID: r.String(), Title: r.String(), Subtitle: r.String(),
 				Body: r.String(), Group: r.String(), Silent: r.Bool(), Level: r.Int(),
 				ActionIDs: r.Strings(), ActionTitles: r.Strings(), ActionForeground: r.Bools(), ActionDestructive: r.Bools()}
@@ -25,6 +27,8 @@ func TestNotificationActions(t *testing.T) {
 				w.Int(m.Req)
 				w.String("")
 			}), true)
+		case wire.CallNotificationActionDone:
+			doneReq <- r.Int()
 		}
 		return nil
 	}
@@ -53,21 +57,48 @@ func TestNotificationActions(t *testing.T) {
 		t.Errorf("ActionDestructive = %v, want %v", m.ActionDestructive, want)
 	}
 
+	// Nonzero Req: Go reports NotificationActionDone after the listener ran.
 	h.onUI(func() {
 		deliver(encodeEvent(func(w *wire.Writer) {
 			w.Uvarint(wire.EventNotificationAction)
+			w.Int(7)
 			w.String("m1")
 			w.String("read")
 		}), true)
 	})
-	wait.Until(t, "the action", func() bool {
+	if req := wait.For(t, "NotificationActionDone", doneReq); req != 7 {
+		t.Errorf("NotificationActionDone req = %d, want 7", req)
+	}
+	a.mu.Lock()
+	gotActions := slices.Clone(a.actions)
+	a.mu.Unlock()
+	if want := []string{"m1 read"}; !slices.Equal(gotActions, want) {
+		t.Errorf("actions = %q, want %q", gotActions, want)
+	}
+
+	// Zero Req (foreground Activity intent on Android): no NotificationActionDone.
+	h.onUI(func() {
+		deliver(encodeEvent(func(w *wire.Writer) {
+			w.Uvarint(wire.EventNotificationAction)
+			w.Int(0)
+			w.String("m1")
+			w.String("reply")
+		}), true)
+	})
+	wait.Until(t, "the second action", func() bool {
 		a.mu.Lock()
 		defer a.mu.Unlock()
-		return len(a.actions) == 1
+		return len(a.actions) == 2
 	})
 	a.mu.Lock()
-	defer a.mu.Unlock()
-	if want := []string{"m1 read"}; !slices.Equal(a.actions, want) {
-		t.Errorf("actions = %q, want %q", a.actions, want)
+	gotActions = slices.Clone(a.actions)
+	a.mu.Unlock()
+	if want := []string{"m1 read", "m1 reply"}; !slices.Equal(gotActions, want) {
+		t.Errorf("actions = %q, want %q", gotActions, want)
+	}
+	select {
+	case req := <-doneReq:
+		t.Errorf("unexpected NotificationActionDone(%d) for Req=0", req)
+	default:
 	}
 }

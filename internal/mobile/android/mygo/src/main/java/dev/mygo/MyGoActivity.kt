@@ -88,7 +88,7 @@ class MyGoActivity : ComponentActivity() {
             intent.removeExtra("mygo.notification.action")
             if (action != null) {
                 HostImpl.cancelNotification(this, id)
-                Go.send(Event.notificationAction(id, action))
+                Go.send(Event.notificationAction(0, id, action))
             } else {
                 Go.send(Event.notificationClicked(id))
             }

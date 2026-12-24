@@ -119,6 +119,8 @@ var calls = []msg{
 			f("ActionIDs", "strings"), f("ActionTitles", "strings"), f("ActionForeground", "bools"), f("ActionDestructive", "bools")}},
 	{name: "RemoveNotification", args: []field{f("NotificationID", "string")}},
 	{name: "RemoveAllNotifications"},
+	{name: "NotificationActionDone", doc: "Go's listeners for NotificationAction Req ran; the host may finish the system's completion handler or broadcast",
+		args: []field{f("Req", "int")}},
 	{name: "KeepAwake", doc: "keeps the screen on while the app shows", args: []field{f("On", "bool")}},
 	{name: "KeepRunning", doc: "keeps the app running a while in the background, for work the user started (Power.KeepRunning): iOS's background task, Android's short foreground service with Reason in its notification; On is false once the last hold is released",
 		args: []field{f("On", "bool"), f("Reason", "string")}},
@@ -281,8 +283,8 @@ var events = []msg{
 	{name: "SecretResult", doc: "the answer to a SecretGet or SecretSet that was Pending, on any thread",
 		args: []field{f("Req", "int"), f("Value", "bytes"), f("Found", "bool"), f("Error", "string"), f("Code", "int")}},
 	{name: "NotificationClicked", args: []field{f("NotificationID", "string")}},
-	{name: "NotificationAction", doc: "the user tapped the action Action of a notification, which the host removed",
-		args: []field{f("NotificationID", "string"), f("Action", "string")}},
+	{name: "NotificationAction", doc: "the user tapped the action Action of a notification, which the host removed; nonzero Req asks Go to answer with NotificationActionDone once the listeners ran",
+		args: []field{f("Req", "int"), f("NotificationID", "string"), f("Action", "string")}},
 
 	// Native UI.
 	{name: "Frame", doc: "the display refreshes: draw a frame if one was asked for; Time is the target presentation timestamp in seconds of the host's monotonic clock, or 0", args: []field{f("ID", "int"), f("Time", "float")}},

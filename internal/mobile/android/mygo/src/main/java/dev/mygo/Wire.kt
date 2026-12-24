@@ -810,6 +810,14 @@ class RemoveNotificationCall(
     }
 }
 
+class NotificationActionDoneCall(
+    @JvmField var req: Long = 0L,
+) {
+    constructor(r: WireReader) : this() {
+        req = r.int()
+    }
+}
+
 class KeepAwakeCall(
     @JvmField var on: Boolean = false,
 ) {
@@ -1642,6 +1650,8 @@ interface HostCalls {
     fun notify(c: NotifyCall)
     fun removeNotification(c: RemoveNotificationCall)
     fun removeAllNotifications()
+    /** Go's listeners for NotificationAction Req ran; the host may finish the system's completion handler or broadcast */
+    fun notificationActionDone(c: NotificationActionDoneCall)
     /** keeps the screen on while the app shows */
     fun keepAwake(c: KeepAwakeCall)
     /** keeps the app running a while in the background, for work the user started (Power.KeepRunning): iOS's background task, Android's short foreground service with Reason in its notification; On is false once the last hold is released */
@@ -1798,57 +1808,58 @@ fun dispatchCall(h: HostCalls, buf: ByteArray): ByteArray? {
         52 -> h.notify(NotifyCall(r))
         53 -> h.removeNotification(RemoveNotificationCall(r))
         54 -> h.removeAllNotifications()
-        55 -> h.keepAwake(KeepAwakeCall(r))
-        56 -> h.keepRunning(KeepRunningCall(r))
-        57 -> { h.networkStatus().encode(w); return w.toByteArray() }
-        58 -> h.watchNetwork()
-        59 -> { h.battery().encode(w); return w.toByteArray() }
-        60 -> h.setSystemBars(SetSystemBarsCall(r))
-        61 -> h.setOrientations(SetOrientationsCall(r))
-        62 -> h.share(ShareCall(r))
-        63 -> h.saveFile(SaveFileCall(r))
-        64 -> { h.clipboardImage().encode(w); return w.toByteArray() }
-        65 -> h.setClipboardImage(SetClipboardImageCall(r))
-        66 -> h.popupMenu(PopupMenuCall(r))
-        67 -> h.setBarItems(SetBarItemsCall(r))
-        68 -> h.pluginCall(PluginCallCall(r))
-        69 -> { h.audioOpen(AudioOpenCall(r)).encode(w); return w.toByteArray() }
-        70 -> { h.audioWrite(AudioWriteCall(r)).encode(w); return w.toByteArray() }
-        71 -> { h.audioClose().encode(w); return w.toByteArray() }
-        72 -> h.haptic(HapticCall(r))
-        73 -> h.requestFrame(RequestFrameCall(r))
-        74 -> h.setTextInput(SetTextInputCall(r))
-        75 -> h.setCursor(SetCursorCall(r))
-        76 -> h.accessibilityChanged(AccessibilityChangedCall(r))
-        77 -> h.announce(AnnounceCall(r))
-        78 -> h.showMenu(ShowMenuCall(r))
-        79 -> h.hideMenu(HideMenuCall(r))
-        80 -> h.setBackAvailable(SetBackAvailableCall(r))
-        81 -> h.showMagnifier(ShowMagnifierCall(r))
-        82 -> h.hideMagnifier(HideMagnifierCall(r))
-        83 -> { h.textMetrics(TextMetricsCall(r)).encode(w); return w.toByteArray() }
-        84 -> { h.measureText(MeasureTextCall(r)).encode(w); return w.toByteArray() }
-        85 -> { h.textAdvances(TextAdvancesCall(r)).encode(w); return w.toByteArray() }
-        86 -> { h.measureTextRun(MeasureTextRunCall(r)).encode(w); return w.toByteArray() }
-        87 -> { h.drawText(DrawTextCall(r)).encode(w); return w.toByteArray() }
-        88 -> { h.registerFont(RegisterFontCall(r)).encode(w); return w.toByteArray() }
-        89 -> h.setFrameRate(SetFrameRateCall(r))
-        90 -> h.setTabTitle(SetTabTitleCall(r))
-        91 -> h.presentSheet(PresentSheetCall(r))
-        92 -> h.dismissSheet(DismissSheetCall(r))
-        93 -> h.setSheetDetent(SetSheetDetentCall(r))
-        94 -> h.setTitleScroll(SetTitleScrollCall(r))
-        95 -> h.pictureInPicture(PictureInPictureCall(r))
-        96 -> { h.releasePictureInPicture(ReleasePictureInPictureCall(r)).encode(w); return w.toByteArray() }
-        97 -> h.togglePictureInPicture(TogglePictureInPictureCall(r))
-        98 -> h.pictureInPictureRestored(PictureInPictureRestoredCall(r))
-        99 -> h.setAppBadge(SetAppBadgeCall(r))
-        100 -> { h.newDataStore(NewDataStoreCall(r)).encode(w); return w.toByteArray() }
-        101 -> h.closeDataStore(CloseDataStoreCall(r))
-        102 -> h.listCookies(ListCookiesCall(r))
-        103 -> h.setCookie(SetCookieCall(r))
-        104 -> h.deleteCookie(DeleteCookieCall(r))
-        105 -> h.clearSiteData(ClearSiteDataCall(r))
+        55 -> h.notificationActionDone(NotificationActionDoneCall(r))
+        56 -> h.keepAwake(KeepAwakeCall(r))
+        57 -> h.keepRunning(KeepRunningCall(r))
+        58 -> { h.networkStatus().encode(w); return w.toByteArray() }
+        59 -> h.watchNetwork()
+        60 -> { h.battery().encode(w); return w.toByteArray() }
+        61 -> h.setSystemBars(SetSystemBarsCall(r))
+        62 -> h.setOrientations(SetOrientationsCall(r))
+        63 -> h.share(ShareCall(r))
+        64 -> h.saveFile(SaveFileCall(r))
+        65 -> { h.clipboardImage().encode(w); return w.toByteArray() }
+        66 -> h.setClipboardImage(SetClipboardImageCall(r))
+        67 -> h.popupMenu(PopupMenuCall(r))
+        68 -> h.setBarItems(SetBarItemsCall(r))
+        69 -> h.pluginCall(PluginCallCall(r))
+        70 -> { h.audioOpen(AudioOpenCall(r)).encode(w); return w.toByteArray() }
+        71 -> { h.audioWrite(AudioWriteCall(r)).encode(w); return w.toByteArray() }
+        72 -> { h.audioClose().encode(w); return w.toByteArray() }
+        73 -> h.haptic(HapticCall(r))
+        74 -> h.requestFrame(RequestFrameCall(r))
+        75 -> h.setTextInput(SetTextInputCall(r))
+        76 -> h.setCursor(SetCursorCall(r))
+        77 -> h.accessibilityChanged(AccessibilityChangedCall(r))
+        78 -> h.announce(AnnounceCall(r))
+        79 -> h.showMenu(ShowMenuCall(r))
+        80 -> h.hideMenu(HideMenuCall(r))
+        81 -> h.setBackAvailable(SetBackAvailableCall(r))
+        82 -> h.showMagnifier(ShowMagnifierCall(r))
+        83 -> h.hideMagnifier(HideMagnifierCall(r))
+        84 -> { h.textMetrics(TextMetricsCall(r)).encode(w); return w.toByteArray() }
+        85 -> { h.measureText(MeasureTextCall(r)).encode(w); return w.toByteArray() }
+        86 -> { h.textAdvances(TextAdvancesCall(r)).encode(w); return w.toByteArray() }
+        87 -> { h.measureTextRun(MeasureTextRunCall(r)).encode(w); return w.toByteArray() }
+        88 -> { h.drawText(DrawTextCall(r)).encode(w); return w.toByteArray() }
+        89 -> { h.registerFont(RegisterFontCall(r)).encode(w); return w.toByteArray() }
+        90 -> h.setFrameRate(SetFrameRateCall(r))
+        91 -> h.setTabTitle(SetTabTitleCall(r))
+        92 -> h.presentSheet(PresentSheetCall(r))
+        93 -> h.dismissSheet(DismissSheetCall(r))
+        94 -> h.setSheetDetent(SetSheetDetentCall(r))
+        95 -> h.setTitleScroll(SetTitleScrollCall(r))
+        96 -> h.pictureInPicture(PictureInPictureCall(r))
+        97 -> { h.releasePictureInPicture(ReleasePictureInPictureCall(r)).encode(w); return w.toByteArray() }
+        98 -> h.togglePictureInPicture(TogglePictureInPictureCall(r))
+        99 -> h.pictureInPictureRestored(PictureInPictureRestoredCall(r))
+        100 -> h.setAppBadge(SetAppBadgeCall(r))
+        101 -> { h.newDataStore(NewDataStoreCall(r)).encode(w); return w.toByteArray() }
+        102 -> h.closeDataStore(CloseDataStoreCall(r))
+        103 -> h.listCookies(ListCookiesCall(r))
+        104 -> h.setCookie(SetCookieCall(r))
+        105 -> h.deleteCookie(DeleteCookieCall(r))
+        106 -> h.clearSiteData(ClearSiteDataCall(r))
     }
     return null
 }
@@ -2197,10 +2208,11 @@ object Event {
         w.string(notificationID)
         return w.toByteArray()
     }
-    /** the user tapped the action Action of a notification, which the host removed */
-    @JvmStatic fun notificationAction(notificationID: String, action: String): ByteArray {
+    /** the user tapped the action Action of a notification, which the host removed; nonzero Req asks Go to answer with NotificationActionDone once the listeners ran */
+    @JvmStatic fun notificationAction(req: Long, notificationID: String, action: String): ByteArray {
         val w = WireWriter()
         w.uvarint(45)
+        w.int(req)
         w.string(notificationID)
         w.string(action)
         return w.toByteArray()

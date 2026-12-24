@@ -41,6 +41,10 @@ func TestCategory(t *testing.T) {
 		{ID: "delete", Title: "Delete", Destructive: true},
 	}
 	ident := categoryIdentifier(actions)
+	// Must match Host.categoryIdentifier in internal/mobile/ios/Sources/MyGoHost/Host.swift.
+	if want := "mygo.actions.gvcjr9c5i3fy"; ident != want {
+		t.Fatalf("categoryIdentifier = %q, want %q", ident, want)
+	}
 	if !strings.HasPrefix(ident, "mygo.actions.") || ident != categoryIdentifier(slices.Clone(actions)) {
 		t.Fatalf("categoryIdentifier = %q, not stable", ident)
 	}
