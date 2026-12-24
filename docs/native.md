@@ -136,6 +136,49 @@ mygo.NewNotification(mygo.NotificationOptions{
 }).Show()
 ```
 
+A notification of an earlier run that the app no longer wants, such as
+one about a message read elsewhere, goes with `Close` of a notification
+with its `ID`: `mygo.NewNotification(mygo.NotificationOptions{ID: id}).Close()`.
+macOS removes it from Notification Center; on Linux MyGo knows only the
+notifications of the run, as the desktop's notification service names
+them.
+
+`Actions` puts buttons on a notification, at most three, such as
+"Mark as read". A tap of one reaches the notification's `OnAction` and
+`App.OnNotificationAction` with the action's `ID`, and is no click. The
+notification is gone then: the system removed it, or MyGo did. An action
+marked `Foreground` opens the app, as a click does; without it, the app
+does what the action says in the background:
+
+```go
+mygo.App.OnNotificationAction(func(id, action string) {
+	switch action {
+	case "read":
+		markRead(id)
+	case "reply":
+		openReply(id)
+	}
+})
+
+mygo.NewNotification(mygo.NotificationOptions{
+	ID:    msg.ID,
+	Title: msg.From,
+	Body:  msg.Subject,
+	Actions: []mygo.NotificationAction{
+		{ID: "read", Title: "Mark as read"},
+		{ID: "reply", Title: "Reply", Foreground: true},
+	},
+}).Show()
+```
+
+Linux gives the actions to the desktop's notification service, which shows
+them as buttons where it can; the listener of a `Foreground` action gets the
+activation token, with which it can bring a window to the front, as for a
+click. Windows, whose notification-area balloons have no buttons, and
+browsers ignore actions; macOS, iOS and Android do not show them yet.
+`NewNotification` copies them, leaves out an action whose `ID` or `Title`
+is empty or whose `ID` an earlier one has, and keeps the first three.
+
 `Image` shows an image with the notification, the bytes of a PNG or JPEG,
 such as the cover of the track that started playing. macOS attaches it,
 as a thumbnail that grows as the notification expands; Linux gives the
@@ -1068,7 +1111,9 @@ func TestArchive(t *testing.T) {
   in order, with their IDs; `ClickNotification(id)` clicks one as the user
   does and returns once the app's `OnClick` and `App.OnNotificationClick`
   listeners ran, and an ID the app did not show is one of an earlier run.
-  `FailNotifications(mygo.ErrNotificationsDenied)` has them refused.
+  `ClickNotificationAction(id, action)` taps an action of one, which is
+  gone then, and returns once `OnAction` and `App.OnNotificationAction`
+  ran. `FailNotifications(mygo.ErrNotificationsDenied)` has them refused.
 - **File manager.** `Revealed` records requests from `Shell.RevealItem`
   (absolute paths) and `Shell.ShowItemInFolder` (paths as given).
   `FailReveals(err)` makes `RevealItem` report an error until

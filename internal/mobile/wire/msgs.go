@@ -157,33 +157,34 @@ const (
 	EventNotifyDone              = 42
 	EventSecretResult            = 43
 	EventNotificationClicked     = 44
-	EventFrame                   = 45
-	EventSurfaceChanged          = 46
-	EventSurfaceDestroyed        = 47
-	EventTouch                   = 48
-	EventScroll                  = 49
-	EventKey                     = 50
-	EventTextReplace             = 51
-	EventTextMark                = 52
-	EventTextUnmark              = 53
-	EventTextDelete              = 54
-	EventTextSelect              = 55
-	EventTextCommand             = 56
-	EventTextState               = 57
-	EventTextRange               = 58
-	EventTextBounds              = 59
-	EventTextIndexAt             = 60
-	EventTextInputEnded          = 61
-	EventAccessibilityTree       = 62
-	EventAccessibilityAction     = 63
-	EventSheetDismissed          = 64
-	EventSheetDetent             = 65
-	EventScrollsAt               = 66
-	EventPictureInPictureChanged = 67
-	EventPictureInPictureRestore = 68
-	EventOpenShare               = 69
-	EventStackPopAttempt         = 70
-	EventSiteDataDone            = 71
+	EventNotificationAction      = 45
+	EventFrame                   = 46
+	EventSurfaceChanged          = 47
+	EventSurfaceDestroyed        = 48
+	EventTouch                   = 49
+	EventScroll                  = 50
+	EventKey                     = 51
+	EventTextReplace             = 52
+	EventTextMark                = 53
+	EventTextUnmark              = 54
+	EventTextDelete              = 55
+	EventTextSelect              = 56
+	EventTextCommand             = 57
+	EventTextState               = 58
+	EventTextRange               = 59
+	EventTextBounds              = 60
+	EventTextIndexAt             = 61
+	EventTextInputEnded          = 62
+	EventAccessibilityTree       = 63
+	EventAccessibilityAction     = 64
+	EventSheetDismissed          = 65
+	EventSheetDetent             = 66
+	EventScrollsAt               = 67
+	EventPictureInPictureChanged = 68
+	EventPictureInPictureRestore = 69
+	EventOpenShare               = 70
+	EventStackPopAttempt         = 71
+	EventSiteDataDone            = 72
 )
 
 // AppInfo is the app's bundle and the system's settings, asked once at start.
@@ -1127,14 +1128,18 @@ func (m *SecretDeleteReply) Decode(r *Reader) {
 
 // Notify is a local notification; NotifyDone answers once the system has it.
 type Notify struct {
-	Req            int
-	NotificationID string
-	Title          string
-	Subtitle       string
-	Body           string
-	Group          string
-	Silent         bool
-	Level          int
+	Req               int
+	NotificationID    string
+	Title             string
+	Subtitle          string
+	Body              string
+	Group             string
+	Silent            bool
+	Level             int
+	ActionIDs         []string
+	ActionTitles      []string
+	ActionForeground  []bool
+	ActionDestructive []bool
 }
 
 func (m *Notify) Encode(w *Writer) {
@@ -1147,6 +1152,10 @@ func (m *Notify) Encode(w *Writer) {
 	w.String(m.Group)
 	w.Bool(m.Silent)
 	w.Int(m.Level)
+	w.Strings(m.ActionIDs)
+	w.Strings(m.ActionTitles)
+	w.Bools(m.ActionForeground)
+	w.Bools(m.ActionDestructive)
 }
 
 // Wait reports whether the caller waits for the host to run it.
@@ -2737,6 +2746,17 @@ type NotificationClickedEvent struct {
 
 func (m *NotificationClickedEvent) Decode(r *Reader) {
 	m.NotificationID = r.String()
+}
+
+// NotificationActionEvent is the user tapped the action Action of a notification, which the host removed.
+type NotificationActionEvent struct {
+	NotificationID string
+	Action         string
+}
+
+func (m *NotificationActionEvent) Decode(r *Reader) {
+	m.NotificationID = r.String()
+	m.Action = r.String()
 }
 
 // FrameEvent is the display refreshes: draw a frame if one was asked for; Time is the target presentation timestamp in seconds of the host's monotonic clock, or 0.

@@ -115,7 +115,8 @@ var calls = []msg{
 
 	{name: "Notify", doc: "a local notification; NotifyDone answers once the system has it",
 		args: []field{f("Req", "int"), f("NotificationID", "string"), f("Title", "string"), f("Subtitle", "string"),
-			f("Body", "string"), f("Group", "string"), f("Silent", "bool"), f("Level", "int")}},
+			f("Body", "string"), f("Group", "string"), f("Silent", "bool"), f("Level", "int"),
+			f("ActionIDs", "strings"), f("ActionTitles", "strings"), f("ActionForeground", "bools"), f("ActionDestructive", "bools")}},
 	{name: "RemoveNotification", args: []field{f("NotificationID", "string")}},
 	{name: "RemoveAllNotifications"},
 	{name: "KeepAwake", doc: "keeps the screen on while the app shows", args: []field{f("On", "bool")}},
@@ -280,6 +281,8 @@ var events = []msg{
 	{name: "SecretResult", doc: "the answer to a SecretGet or SecretSet that was Pending, on any thread",
 		args: []field{f("Req", "int"), f("Value", "bytes"), f("Found", "bool"), f("Error", "string"), f("Code", "int")}},
 	{name: "NotificationClicked", args: []field{f("NotificationID", "string")}},
+	{name: "NotificationAction", doc: "the user tapped the action Action of a notification, which the host removed",
+		args: []field{f("NotificationID", "string"), f("Action", "string")}},
 
 	// Native UI.
 	{name: "Frame", doc: "the display refreshes: draw a frame if one was asked for; Time is the target presentation timestamp in seconds of the host's monotonic clock, or 0", args: []field{f("ID", "int"), f("Time", "float")}},
