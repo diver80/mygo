@@ -120,7 +120,7 @@ mygo.NewNotification(mygo.NotificationOptions{
 }).Show()
 ```
 
-macOS 把这些操作显示为通知的按钮，`Destructive` 操作显示为红色；对于 `Foreground` 操作它会激活应用，对于任何操作它都会启动未在运行的应用。Linux 把这些操作交给桌面的通知服务，由它在能显示的地方显示为按钮；`Foreground` 操作的监听器会拿到激活令牌，可以像单击时一样用它把窗口带到前面。Windows（其通知区域气泡没有按钮）和浏览器会忽略操作；iOS 和 Android 暂不显示它们。`NewNotification` 复制它们，去掉 `ID` 或 `Title` 为空的操作以及 `ID` 与前面某个操作相同的操作，并保留前三个。
+macOS 把这些操作显示为通知的按钮，`Destructive` 操作显示为红色；对于 `Foreground` 操作它会激活应用，对于任何操作它都会启动未在运行的应用。Linux 把这些操作交给桌面的通知服务，由它在能显示的地方显示为按钮；`Foreground` 操作的监听器会拿到激活令牌，可以像单击时一样用它把窗口带到前面。Windows（其通知区域气泡没有按钮）和浏览器会忽略操作。iOS 像 macOS 一样显示它们，Android 把它们显示为通知的操作按钮，`Destructive` 操作与其他操作看起来一样。在手机上，`Foreground` 操作会打开应用；其他操作会在后台启动未在运行的应用而不显示它，系统可能在监听器运行后不久就结束它：耗时更长的工作要持有 `Power.KeepRunning`。`NewNotification` 复制它们，去掉 `ID` 或 `Title` 为空的操作以及 `ID` 与前面某个操作相同的操作，并保留前三个。
 
 `Image` 在通知中显示一张图像，即 PNG 或 JPEG 的字节，例如刚开始播放的曲目的封面。macOS 会把它作为缩略图附上，通知展开时缩略图随之变大；Linux 把它的像素交给桌面的通知服务，并缩小到 256 像素以内；Windows 把它显示为气泡的大图标，代替应用的图标。系统无法解码的图像会使通知不显示图像。`NewNotification` 复制它，因此应用可以重用自己的缓冲区；MyGo 不获取远程图像：
 

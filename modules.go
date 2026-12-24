@@ -1468,8 +1468,10 @@ type NotificationOptions struct {
 	// MyGo registers for each set of actions before it adds the first
 	// notification with the set. Linux gives them to the desktop's
 	// notification service, which shows them as buttons where it can.
+	// iOS shows them as macOS does, with categories of the same names.
+	// Android adds them to the notification as its action buttons.
 	// Windows, whose notification-area balloons have no buttons, and
-	// browsers ignore them; iOS and Android do not show them yet.
+	// browsers ignore them.
 	//
 	// NewNotification copies them, leaves out an action whose ID or Title
 	// is empty or whose ID an earlier one has, and keeps the first 3 of
@@ -1495,11 +1497,15 @@ type NotificationAction struct {
 	// launches an app that is not running for any action. On Linux the
 	// app's listener presents its window, as for a click, with the
 	// activation token the notification service gave the tap, which the
-	// listener of a background action does not get.
+	// listener of a background action does not get. iOS and Android open
+	// the app for a Foreground action; for another one they start an app
+	// that is not running in the background, without showing it, and may
+	// end it soon after the listeners ran: work that takes longer holds
+	// Power.KeepRunning.
 	Foreground bool
 	// Destructive marks an action that deletes or cannot be undone, for
-	// the systems that show such buttons apart: macOS shows its title in
-	// red. Linux ignores it.
+	// the systems that show such buttons apart: macOS and iOS show its
+	// title in red. Linux and Android ignore it.
 	Destructive bool
 }
 

@@ -1443,6 +1443,18 @@ exclude `ios` and `android`, which their constraints otherwise include.
   generated `PluginRegistry`, and which `PluginCall` and `PluginEvent` reach
   (`Plugins.swift`, `Plugins.kt`, `native.go`), with JSON. Their frameworks,
   Info.plist keys, permissions and Gradle dependencies join the app's.
+- **Notifications' actions** go with `Notify`, a column of each field. iOS
+  registers a `UNNotificationCategory` for each set, named for the same hash
+  as on macOS (`mygo.actions.<hash>`), merged with the app's other
+  categories, before it adds the notification; its delegate reports an
+  `actionIdentifier` other than the default and dismiss ones as the action.
+  Android adds a `Notification.Action` for each, whose `PendingIntent` has a
+  request code of its own for each (ID, action): a foreground one opens the
+  Activity with the action in the Intent (`mygo.notification.action`), a
+  background one is a broadcast to `NotificationActionReceiver`, not
+  exported, which starts Go without the Activity (`startHeadless`), as the
+  background plugin's worker does. Both hosts remove the notification, which
+  Android leaves after an action.
 - **Files** are watched with inotify on Android (`internal/inotify`, as
   on desktop Linux) and kqueue on iOS (`internal/kqueue`; see "Watching
   files").

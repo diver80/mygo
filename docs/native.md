@@ -177,8 +177,13 @@ app that is not running for any action. Linux gives them to the desktop's
 notification service, which shows them as buttons where it can; the
 listener of a `Foreground` action gets the activation token, with which it
 can bring a window to the front, as for a click. Windows, whose
-notification-area balloons have no buttons, and browsers ignore actions;
-iOS and Android do not show them yet.
+notification-area balloons have no buttons, and browsers ignore actions.
+iOS shows them as macOS does, and Android as the notification's action
+buttons, where a `Destructive` one looks like the others. On phones a
+`Foreground` action opens the app; another one starts an app that is not
+running in the background, without showing it, and the system may end it
+soon after the listeners ran: work that takes longer holds
+`Power.KeepRunning`.
 `NewNotification` copies them, leaves out an action whose `ID` or `Title`
 is empty or whose `ID` an earlier one has, and keeps the first three.
 
