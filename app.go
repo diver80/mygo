@@ -713,6 +713,7 @@ func (a *Application) OnNotificationClick(fn func(id string)) (off func()) {
 // before Run to receive one that started the app. The notification is
 // gone then.
 func (a *Application) OnNotificationAction(fn func(id, action string)) (off func()) {
+	notificationActionsOnce.Do(linkNotificationActions)
 	return a.onNotificationAction.add(fn, false)
 }
 

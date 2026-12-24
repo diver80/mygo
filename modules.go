@@ -1463,11 +1463,13 @@ type NotificationOptions struct {
 	// Actions are buttons on the notification, such as "Mark as read",
 	// in their order. The user's tap of one reaches the notification's
 	// OnAction and App.OnNotificationAction with the action's ID, removes
-	// the notification, and is no click: OnClick does not hear it. Linux
-	// gives them to the desktop's notification service, which shows them
-	// as buttons where it can. Windows, whose notification-area balloons
-	// have no buttons, and browsers ignore them; macOS, iOS and Android do
-	// not show them yet.
+	// the notification, and is no click: OnClick does not hear it. macOS
+	// shows them as the notification's buttons, through a category that
+	// MyGo registers for each set of actions before it adds the first
+	// notification with the set. Linux gives them to the desktop's
+	// notification service, which shows them as buttons where it can.
+	// Windows, whose notification-area balloons have no buttons, and
+	// browsers ignore them; iOS and Android do not show them yet.
 	//
 	// NewNotification copies them, leaves out an action whose ID or Title
 	// is empty or whose ID an earlier one has, and keeps the first 3 of
@@ -1489,13 +1491,15 @@ type NotificationAction struct {
 	Title string
 	// Foreground marks an action that opens the app, as a click does.
 	// Without it the action is for the app to do in the background, such
-	// as marking a message read. On Linux the app's listener presents its
-	// window, as for a click, with the activation token the notification
-	// service gave the tap, which the listener of a background action
-	// does not get.
+	// as marking a message read. macOS activates the app for it, and
+	// launches an app that is not running for any action. On Linux the
+	// app's listener presents its window, as for a click, with the
+	// activation token the notification service gave the tap, which the
+	// listener of a background action does not get.
 	Foreground bool
 	// Destructive marks an action that deletes or cannot be undone, for
-	// the systems that show such buttons apart. Linux ignores it.
+	// the systems that show such buttons apart: macOS shows its title in
+	// red. Linux ignores it.
 	Destructive bool
 }
 
@@ -1612,7 +1616,7 @@ func NotificationSendersSupported() bool {
 // which leaves WebView2 out, reports false.
 func WebViewAvailable() bool { return backend().WebViewAvailable() }
 
-var notificationImagesOnce sync.Once
+var notificationImagesOnce, notificationActionsOnce sync.Once
 
 // NewNotification creates a notification; call Show to display it.
 func NewNotification(opts NotificationOptions) *Notification {
@@ -1633,6 +1637,9 @@ func NewNotification(opts NotificationOptions) *Notification {
 		enableNotificationSenders()
 	}
 	opts.Actions = notificationActions(opts.Actions)
+	if len(opts.Actions) > 0 {
+		notificationActionsOnce.Do(linkNotificationActions)
+	}
 	return &Notification{id: id, opts: opts}
 }
 

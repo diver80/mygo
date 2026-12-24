@@ -171,11 +171,14 @@ mygo.NewNotification(mygo.NotificationOptions{
 }).Show()
 ```
 
-Linux gives the actions to the desktop's notification service, which shows
-them as buttons where it can; the listener of a `Foreground` action gets the
-activation token, with which it can bring a window to the front, as for a
-click. Windows, whose notification-area balloons have no buttons, and
-browsers ignore actions; macOS, iOS and Android do not show them yet.
+macOS shows the actions as the notification's buttons, a `Destructive`
+one in red; it activates the app for a `Foreground` action, and launches an
+app that is not running for any action. Linux gives them to the desktop's
+notification service, which shows them as buttons where it can; the
+listener of a `Foreground` action gets the activation token, with which it
+can bring a window to the front, as for a click. Windows, whose
+notification-area balloons have no buttons, and browsers ignore actions;
+iOS and Android do not show them yet.
 `NewNotification` copies them, leaves out an action whose `ID` or `Title`
 is empty or whose `ID` an earlier one has, and keeps the first three.
 
