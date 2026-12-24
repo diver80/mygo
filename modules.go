@@ -1501,7 +1501,8 @@ type NotificationAction struct {
 	// the app for a Foreground action; for another one they start an app
 	// that is not running in the background, without showing it, and may
 	// end it soon after the listeners ran: work that takes longer holds
-	// Power.KeepRunning.
+	// Power.KeepRunning, from the listener, as Android lets an app start
+	// its foreground service right after the user tapped its notification.
 	Foreground bool
 	// Destructive marks an action that deletes or cannot be undone, for
 	// the systems that show such buttons apart: macOS and iOS show its

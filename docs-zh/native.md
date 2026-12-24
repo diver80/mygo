@@ -120,7 +120,7 @@ mygo.NewNotification(mygo.NotificationOptions{
 }).Show()
 ```
 
-macOS 把这些操作显示为通知的按钮，`Destructive` 操作显示为红色；对于 `Foreground` 操作它会激活应用，对于任何操作它都会启动未在运行的应用。Linux 把这些操作交给桌面的通知服务，由它在能显示的地方显示为按钮；`Foreground` 操作的监听器会拿到激活令牌，可以像单击时一样用它把窗口带到前面。Windows（其通知区域气泡没有按钮）和浏览器会忽略操作。iOS 像 macOS 一样显示它们，Android 把它们显示为通知的操作按钮，`Destructive` 操作与其他操作看起来一样。在手机上，`Foreground` 操作会打开应用；其他操作会在后台启动未在运行的应用而不显示它，系统可能在监听器运行后不久就结束它：耗时更长的工作要持有 `Power.KeepRunning`。`NewNotification` 复制它们，去掉 `ID` 或 `Title` 为空的操作以及 `ID` 与前面某个操作相同的操作，并保留前三个。
+macOS 把这些操作显示为通知的按钮，`Destructive` 操作显示为红色；对于 `Foreground` 操作它会激活应用，对于任何操作它都会启动未在运行的应用。Linux 把这些操作交给桌面的通知服务，由它在能显示的地方显示为按钮；`Foreground` 操作的监听器会拿到激活令牌，可以像单击时一样用它把窗口带到前面。Windows（其通知区域气泡没有按钮）和浏览器会忽略操作。iOS 像 macOS 一样显示它们，Android 把它们显示为通知的操作按钮，`Destructive` 操作与其他操作看起来一样。在手机上，`Foreground` 操作会打开应用；其他操作会在后台启动未在运行的应用而不显示它，系统可能在监听器运行后不久就结束它：耗时更长的工作要在监听器中持有 `Power.KeepRunning`。单击和操作的监听器在主线程上运行。`NewNotification` 复制它们，去掉 `ID` 或 `Title` 为空的操作以及 `ID` 与前面某个操作相同的操作，并保留前三个。
 
 `Image` 在通知中显示一张图像，即 PNG 或 JPEG 的字节，例如刚开始播放的曲目的封面。macOS 会把它作为缩略图附上，通知展开时缩略图随之变大；Linux 把它的像素交给桌面的通知服务，并缩小到 256 像素以内；Windows 把它显示为气泡的大图标，代替应用的图标。系统无法解码的图像会使通知不显示图像。`NewNotification` 复制它，因此应用可以重用自己的缓冲区；MyGo 不获取远程图像：
 
@@ -361,7 +361,7 @@ idle := mygo.Power.IdleTime() // since the last keyboard or mouse input
 
 macOS 会在一分钟内把没有任何窗口显示的应用——窗口被隐藏、最小化、被遮挡，或位于锁屏之后——置于 App Nap：它降低应用的优先级，合并计时器并限制 I/O，这会拖慢在后台提供网络服务、串流或同步的应用。托盘图标只要还显示在菜单栏上，就算作一个正在显示的窗口。`KeepRunning` 会在释放之前一直阻止 App Nap，并让计算机在空闲时仍能休眠，正如整天待在菜单栏里的应用所希望的那样；`KeepAwake` 也会阻止 App Nap，但同时让计算机保持唤醒。Windows 对看不见的进程也做类似的节流：EcoQoS 会放慢它的线程，在混合架构处理器上还会把它们移到能效核心上。`KeepRunning` 会在释放之前关掉这种节流，释放后再把节流交还给 Windows，于是重新显示窗口的应用会和其他应用一样由 Windows 决定。Linux 桌面不会放慢看不见的应用，对 `KeepRunning` 不做任何事。
 
-手机会在应用离开屏幕后不久把它挂起，这会断开用户刚开始的 SSH 会话或传输的连接。`KeepRunning` 在手机上给它时间完成：在 iOS 上是一个后台任务（`beginBackgroundTask`），约 30 秒，在 iOS 挂起应用之前结束；在 Android 上是一个短时前台服务，约 3 分钟，它的通知会显示原因。Android 只在应用位于前台时才会启动它，所以要在工作开始时持有它。可以等系统安排的工作属于 background 插件。
+手机会在应用离开屏幕后不久把它挂起，这会断开用户刚开始的 SSH 会话或传输的连接。`KeepRunning` 在手机上给它时间完成：在 iOS 上是一个后台任务（`beginBackgroundTask`），约 30 秒，在 iOS 挂起应用之前结束；在 Android 上是一个短时前台服务，约 3 分钟，它的通知会显示原因。Android 只在应用位于前台时，或用户刚点按了它的某条通知之后，才会启动它，所以要在工作开始时持有它。可以等系统安排的工作属于 background 插件。
 
 在 Linux 上，`OnLockScreen` 会在屏幕保护程序启动时被调用（它通常会锁定屏幕）；在不上报空闲时间的桌面上，`IdleTime` 为 0。
 

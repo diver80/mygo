@@ -183,7 +183,8 @@ buttons, where a `Destructive` one looks like the others. On phones a
 `Foreground` action opens the app; another one starts an app that is not
 running in the background, without showing it, and the system may end it
 soon after the listeners ran: work that takes longer holds
-`Power.KeepRunning`.
+`Power.KeepRunning`, from the listener. Listeners of clicks and actions run
+on the main thread.
 `NewNotification` copies them, leaves out an action whose `ID` or `Title`
 is empty or whose `ID` an earlier one has, and keeps the first three.
 
@@ -588,7 +589,8 @@ connection of an SSH session or a transfer the user just started.
 (`beginBackgroundTask`), about 30 seconds, ended before iOS suspends the
 app; on Android a short foreground service, about 3 minutes, whose
 notification shows the reason. Android starts one only while the app is
-in front, so hold it as the work starts. Work that can wait for the system
+in front, or right after the user tapped one of its notifications, so hold
+it as the work starts. Work that can wait for the system
 belongs to the background plugin.
 
 On Linux, `OnLockScreen` is called when the screen saver starts,
